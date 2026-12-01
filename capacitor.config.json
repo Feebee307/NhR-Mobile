@@ -3,7 +3,6 @@
   "appName": "Notenhub Reworked",
   "webDir": "www",
   "server": {
-    "url": "https://notenhubreworked.lovable.app",
     "cleartext": false,
     "allowNavigation": [
       "notenhubreworked.lovable.app"
