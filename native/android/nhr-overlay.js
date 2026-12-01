@@ -5,6 +5,8 @@
 
   const ID = '__nhr_release_cover__';
   const LABEL = 'NhR  2.0.0 · Reworked Edition';
+  const COVER_WIDTH = 218;
+  const COVER_HEIGHT = 34;
   let target = null;
   let cover = null;
   let raf = 0;
@@ -30,12 +32,12 @@
     const vh = window.innerHeight;
     const candidates = [];
     for (const el of allElements()) {
-      if (!el || el.id === ID || el.closest && el.closest('#' + ID)) continue;
-      const text = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
-      if (!/edit\s+with/i.test(text) || !/lovable/i.test(text)) continue;
+      if (!el || el.id === ID || (el.closest && el.closest('#' + ID))) continue;
+      const text = (el.innerText || el.textContent || '').replace(/\\s+/g, ' ').trim();
+      if (!/^edit\\s+with\\s+lovable$/i.test(text)) continue;
       const r = el.getBoundingClientRect();
-      if (r.width < 90 || r.height < 24 || r.width > Math.min(520, vw * 0.9) || r.height > 120) continue;
-      if (r.left < vw * 0.35 || r.top < vh * 0.45) continue;
+      if (r.width < 70 || r.height < 20 || r.width > Math.min(520, vw * 0.9) || r.height > 120) continue;
+      if (r.left < vw * 0.30 || r.top < vh * 0.45) continue;
       candidates.push({ el, area: r.width * r.height });
     }
     candidates.sort((a, b) => a.area - b.area);
@@ -56,66 +58,78 @@
         'align-items:center',
         'justify-content:center',
         'box-sizing:border-box',
-        'padding:0 10px',
-        'overflow:hidden',
+        'width:' + COVER_WIDTH + 'px',
+        'height:' + COVER_HEIGHT + 'px',
+        'padding:0 12px',
+        'overflow:visible',
         'white-space:nowrap',
         'border-radius:999px',
-        'background:linear-gradient(180deg,#11151d 0%,#05070b 100%)',
-        'border:1px solid rgba(75,158,255,.55)',
-        'box-shadow:0 2px 10px rgba(0,0,0,.32),inset 0 0 10px rgba(25,112,255,.13)',
+        'background:linear-gradient(180deg,#111a29 0%,#05070d 100%)',
+        'border:1px solid rgba(75,158,255,.72)',
+        'box-shadow:0 2px 12px rgba(0,0,0,.42),inset 0 0 12px rgba(25,112,255,.18)',
         'color:#eaf4ff',
         'font:600 10px/1.1 system-ui,-apple-system,Roboto,Arial,sans-serif',
         'letter-spacing:.15px',
-        'text-overflow:clip',
         'pointer-events:none',
         'z-index:2147483647',
         'contain:layout paint style',
-        'visibility:hidden'
+        'visibility:visible'
       ].join(';');
       (document.body || document.documentElement).appendChild(cover);
     }
   }
 
+  function positionFallback() {
+    ensureCover();
+    cover.style.left = Math.max(0, window.innerWidth - COVER_WIDTH - 8) + 'px';
+    cover.style.top = Math.max(0, window.innerHeight - COVER_HEIGHT - 8) + 'px';
+    cover.style.width = COVER_WIDTH + 'px';
+    cover.style.height = COVER_HEIGHT + 'px';
+    cover.style.visibility = 'visible';
+  }
+
   function sync() {
     if (!document.documentElement) return;
     if (!target || !target.isConnected) {
-      if (Date.now() - lastScanAt > 600) {
+      target = null;
+      if (Date.now() - lastScanAt > 450) {
         lastScanAt = Date.now();
         target = findBadge();
       }
     }
+
+    ensureCover();
     if (!target) {
-      if (cover) cover.style.visibility = 'hidden';
+      positionFallback();
       raf = requestAnimationFrame(sync);
       return;
     }
 
     const r = target.getBoundingClientRect();
     if (r.width <= 0 || r.height <= 0) {
-      if (cover) cover.style.visibility = 'hidden';
+      target = null;
+      positionFallback();
       raf = requestAnimationFrame(sync);
       return;
     }
 
-    ensureCover();
     target.style.setProperty('visibility', 'hidden', 'important');
-    cover.style.left = r.left + 'px';
-    cover.style.top = r.top + 'px';
-    cover.style.width = r.width + 'px';
-    cover.style.height = r.height + 'px';
+    const width = Math.max(COVER_WIDTH, r.width);
+    const height = Math.max(COVER_HEIGHT, r.height);
+    const left = Math.max(0, Math.min(window.innerWidth - width, r.right - width));
+    const top = Math.max(0, Math.min(window.innerHeight - height, r.bottom - height));
+    cover.style.left = left + 'px';
+    cover.style.top = top + 'px';
+    cover.style.width = width + 'px';
+    cover.style.height = height + 'px';
     cover.style.visibility = 'visible';
     raf = requestAnimationFrame(sync);
   }
 
   function rescan() {
-    if (!target || !target.isConnected) {
-      lastScanAt = Date.now();
-      target = findBadge();
-    }
-    if (target) {
-      ensureCover();
-      sync();
-    }
+    target = findBadge();
+    ensureCover();
+    sync();
   }
 
   function start() {
@@ -124,16 +138,18 @@
       return;
     }
     ensureCover();
+    positionFallback();
     observer = new MutationObserver(() => {
       if (!target || !target.isConnected) {
         clearTimeout(scanTimer);
-        scanTimer = setTimeout(rescan, 120);
+        scanTimer = setTimeout(rescan, 100);
       }
     });
     observer.observe(document.documentElement, { childList: true, subtree: true });
     window.addEventListener('resize', rescan, { passive: true });
     window.addEventListener('orientationchange', rescan, { passive: true });
     window.addEventListener('pageshow', rescan, { passive: true });
+    window.addEventListener('load', rescan, { once: true });
     rescan();
     if (!raf) raf = requestAnimationFrame(sync);
   }
