@@ -36,6 +36,13 @@ jobs:
       - name: Android-Projekt erzeugen
         run: npx cap add android
 
+      - name: NhR-App-Overlay in das native Android-Projekt übernehmen
+        run: |
+          mkdir -p android/app/src/main/java/de/notenhubreworked/mobile
+          mkdir -p android/app/src/main/assets
+          cp native/android/MainActivity.java android/app/src/main/java/de/notenhubreworked/mobile/MainActivity.java
+          cp native/android/nhr-overlay.js android/app/src/main/assets/nhr-overlay.js
+
       - name: Capacitor synchronisieren
         run: npx cap sync android
 
