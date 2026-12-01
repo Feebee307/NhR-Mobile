@@ -123,7 +123,7 @@
     const width = Math.max(COVER_WIDTH, r.width + 8);
     const height = Math.max(COVER_HEIGHT, r.height + 8);
     const left = Math.max(0, r.left + 2);
-    const top = Math.max(0, r.top + 2);
+    const top = Math.max(0, r.top - 1);
     cover.style.left = left + 'px';
     cover.style.top = top + 'px';
     cover.style.width = width + 'px';
