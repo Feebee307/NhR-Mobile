@@ -5,8 +5,8 @@
 
   const ID = '__nhr_release_cover__';
   const LABEL = 'NhR · Version 1.7.6\nKI Zeugnis Scan';
-  const COVER_WIDTH = 218;
-  const COVER_HEIGHT = 42;
+  const COVER_WIDTH = 176;
+  const COVER_HEIGHT = 40;
   let target = null;
   let cover = null;
   let raf = 0;
@@ -33,8 +33,8 @@
     const candidates = [];
     for (const el of allElements()) {
       if (!el || el.id === ID || (el.closest && el.closest('#' + ID))) continue;
-      const text = (el.innerText || el.textContent || '').replace(/\\s+/g, ' ').trim();
-      if (!/^edit\\s+with\\s+lovable$/i.test(text)) continue;
+      const text = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!/^edit\s+with\s+lovable$/i.test(text)) continue;
       const r = el.getBoundingClientRect();
       if (r.width < 70 || r.height < 20 || r.width > Math.min(520, vw * 0.9) || r.height > 120) continue;
       if (r.left < vw * 0.30 || r.top < vh * 0.45) continue;
@@ -65,12 +65,12 @@
         'white-space:pre-line',
         'text-align:center',
         'line-height:1.2',
-        'border-radius:999px',
+        'border-radius:14px',
         'background:linear-gradient(180deg,#111a29 0%,#05070d 100%)',
         'border:1px solid rgba(75,158,255,.72)',
         'box-shadow:0 2px 12px rgba(0,0,0,.42),inset 0 0 12px rgba(25,112,255,.18)',
         'color:#eaf4ff',
-        'font:600 10px/1.1 system-ui,-apple-system,Roboto,Arial,sans-serif',
+        'font:650 8.5px/1.15 system-ui,-apple-system,Roboto,Arial,sans-serif',
         'letter-spacing:.15px',
         'pointer-events:none',
         'z-index:2147483647',
@@ -83,8 +83,8 @@
 
   function positionFallback() {
     ensureCover();
-    cover.style.left = Math.max(0, window.innerWidth - COVER_WIDTH - 8) + 'px';
-    cover.style.top = Math.max(0, window.innerHeight - COVER_HEIGHT - 8) + 'px';
+    cover.style.left = Math.max(0, window.innerWidth - COVER_WIDTH + 4) + 'px';
+    cover.style.top = Math.max(0, window.innerHeight - COVER_HEIGHT + 4) + 'px';
     cover.style.width = COVER_WIDTH + 'px';
     cover.style.height = COVER_HEIGHT + 'px';
     cover.style.visibility = 'visible';
@@ -115,15 +115,23 @@
       return;
     }
 
+    const shape = window.getComputedStyle(target);
     target.style.setProperty('visibility', 'hidden', 'important');
-    const width = Math.max(COVER_WIDTH, r.width);
-    const height = Math.max(COVER_HEIGHT, r.height);
-    const left = Math.max(0, Math.min(window.innerWidth - width, r.right - width));
-    const top = Math.max(0, Math.min(window.innerHeight - height, r.bottom - height));
+
+    // Keep the Lovable badge's real silhouette and slightly overscan its
+    // lower-right edge so no original corner can remain visible underneath.
+    const width = Math.max(COVER_WIDTH, r.width + 8);
+    const height = Math.max(COVER_HEIGHT, r.height + 8);
+    const left = Math.max(0, r.left + 2);
+    const top = Math.max(0, r.top + 2);
     cover.style.left = left + 'px';
     cover.style.top = top + 'px';
     cover.style.width = width + 'px';
     cover.style.height = height + 'px';
+    cover.style.borderTopLeftRadius = shape.borderTopLeftRadius;
+    cover.style.borderTopRightRadius = shape.borderTopRightRadius;
+    cover.style.borderBottomRightRadius = shape.borderBottomRightRadius;
+    cover.style.borderBottomLeftRadius = shape.borderBottomLeftRadius;
     cover.style.visibility = 'visible';
     raf = requestAnimationFrame(sync);
   }
