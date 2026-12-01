@@ -4,9 +4,9 @@
   window.__NHR_LOVABLE_COVER__ = true;
 
   const ID = '__nhr_release_cover__';
-  const LABEL = 'NhR  2.0.0 · Reworked Edition';
+  const LABEL = 'NhR · Version 1.7.6\nKI Zeugnis Scan';
   const COVER_WIDTH = 218;
-  const COVER_HEIGHT = 34;
+  const COVER_HEIGHT = 42;
   let target = null;
   let cover = null;
   let raf = 0;
@@ -62,7 +62,9 @@
         'height:' + COVER_HEIGHT + 'px',
         'padding:0 12px',
         'overflow:visible',
-        'white-space:nowrap',
+        'white-space:pre-line',
+        'text-align:center',
+        'line-height:1.2',
         'border-radius:999px',
         'background:linear-gradient(180deg,#111a29 0%,#05070d 100%)',
         'border:1px solid rgba(75,158,255,.72)',
