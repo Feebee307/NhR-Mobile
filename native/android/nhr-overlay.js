@@ -10,6 +10,7 @@
   let raf = 0;
   let scanTimer = 0;
   let observer = null;
+  let lastScanAt = 0;
 
   const allElements = () => {
     const found = [];
@@ -77,7 +78,12 @@
 
   function sync() {
     if (!document.documentElement) return;
-    if (!target || !target.isConnected) target = findBadge();
+    if (!target || !target.isConnected) {
+      if (Date.now() - lastScanAt > 600) {
+        lastScanAt = Date.now();
+        target = findBadge();
+      }
+    }
     if (!target) {
       if (cover) cover.style.visibility = 'hidden';
       raf = requestAnimationFrame(sync);
@@ -102,7 +108,10 @@
   }
 
   function rescan() {
-    if (!target || !target.isConnected) target = findBadge();
+    if (!target || !target.isConnected) {
+      lastScanAt = Date.now();
+      target = findBadge();
+    }
     if (target) {
       ensureCover();
       sync();
