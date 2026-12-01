@@ -1,21 +1,111 @@
 <!doctype html>
 <html lang="de">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#111827" />
-    <title>Notenhub Reworked</title>
-    <style>
-      html, body { margin: 0; min-height: 100%; background: #111827; color: #fff; font-family: system-ui, sans-serif; }
-      body { display: grid; min-height: 100vh; place-items: center; padding: 24px; box-sizing: border-box; text-align: center; }
-      main { max-width: 420px; }
-      p { color: #cbd5e1; line-height: 1.5; }
-    </style>
-  </head>
-  <body>
-    <main>
-      <h1>Notenhub Reworked</h1>
-      <p>Die NhR-Webseite wird geladen. Falls diese Meldung dauerhaft erscheint, prüfe bitte deine Internetverbindung.</p>
-    </main>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#020817">
+  <meta name="color-scheme" content="dark">
+  <title>Notenhub Reworked</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #020817; }
+    body {
+      display: grid; place-items: center; min-height: 100svh;
+      padding: max(24px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom));
+      color: #eaf6ff; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      isolation: isolate;
+    }
+    .backdrop {
+      position: absolute; inset: 0; z-index: -2; overflow: hidden;
+      background: radial-gradient(ellipse at 50% 46%, rgba(0,91,220,.22), transparent 39%),
+        radial-gradient(ellipse at 50% 100%, rgba(0,36,105,.28), transparent 58%),
+        linear-gradient(155deg,#01040d 0%,#04132c 52%,#020817 100%);
+    }
+    .backdrop::before,.backdrop::after {
+      content: ""; position: absolute; inset: -35%;
+      background: repeating-linear-gradient(115deg,transparent 0 58px,rgba(20,112,255,.075) 59px,transparent 61px 118px);
+      opacity: .42; transform: translate3d(0,0,0); animation: circuit-drift 14s linear infinite;
+    }
+    .backdrop::after {
+      background: radial-gradient(circle,rgba(31,145,255,.8) 0 1px,transparent 1.8px);
+      background-size: 67px 67px; opacity: .16; animation: particle-drift 18s linear infinite;
+    }
+    .glow {
+      position: absolute; width: min(74vw,520px); aspect-ratio: 1; border-radius: 50%;
+      background: #006dff; filter: blur(100px); opacity: .13;
+      transform: translate3d(0,0,0); animation: breathe 3.8s ease-in-out infinite alternate;
+    }
+    main {
+      width: min(100%,620px); display: flex; flex-direction: column; align-items: center; text-align: center;
+      transform: translate3d(0,0,0); animation: reveal 1.05s cubic-bezier(.2,.75,.2,1) both;
+    }
+    .wordmark {
+      position: relative; display: inline-block; max-width: 100%; white-space: nowrap;
+      font-size: clamp(76px,22vw,154px); line-height: .96; letter-spacing: -.075em;
+      font-weight: 850; font-style: italic; color: transparent;
+      background: linear-gradient(180deg,#fff 0%,#a9d9ff 28%,#278aff 58%,#e8f7ff 78%,#2d83ff 100%);
+      -webkit-background-clip: text; background-clip: text;
+      filter: drop-shadow(0 0 9px rgba(0,126,255,.8)) drop-shadow(0 0 30px rgba(0,91,255,.42));
+    }
+    .wordmark::after {
+      content: "NhR"; position: absolute; inset: 0; color: transparent;
+      background: linear-gradient(105deg,transparent 0%,transparent 36%,rgba(255,255,255,0) 42%,#fff 49%,#c9efff 52%,rgba(255,255,255,0) 60%,transparent 66%);
+      background-size: 240% 100%; background-position: 130% 0;
+      -webkit-background-clip: text; background-clip: text;
+      animation: shimmer 1.65s cubic-bezier(.25,.65,.25,1) .65s 1 both;
+    }
+    .rule {
+      width: clamp(110px,38vw,230px); height: 1px; margin: clamp(16px,4vw,25px) 0 12px;
+      background: linear-gradient(90deg,transparent,#168bff,#d5f3ff,#168bff,transparent);
+      box-shadow: 0 0 12px rgba(0,133,255,.85); transform-origin: center;
+      animation: line-in .9s ease .45s both;
+    }
+    .credit {
+      font-size: clamp(11px,3.2vw,15px); letter-spacing: .24em; text-transform: uppercase;
+      color: #9dcfff; font-weight: 500; opacity: 0; animation: text-in .8s ease 1.15s forwards;
+    }
+    .signature {
+      margin-top: 5px; font-size: clamp(14px,4vw,19px); font-weight: 700; letter-spacing: .09em;
+      color: #e8f6ff; text-shadow: 0 0 10px rgba(0,130,255,.9),0 0 26px rgba(0,95,255,.65);
+      opacity: 0; animation: text-in .8s ease 1.35s forwards;
+    }
+    .loading {
+      position: absolute; bottom: max(28px,env(safe-area-inset-bottom)); left: 50%;
+      transform: translateX(-50%); display: flex; align-items: center; gap: 9px;
+      color: rgba(165,207,255,.72); font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
+      white-space: nowrap; animation: text-in .7s ease 1.3s both;
+    }
+    .dot { width: 5px; height: 5px; border-radius: 50%; background: #51baff; box-shadow: 0 0 10px #168bff; animation: pulse 1s ease-in-out infinite alternate; }
+    @keyframes reveal { from { opacity: 0; transform: translate3d(0,14px,0) scale(.985); } to { opacity: 1; transform: translate3d(0,0,0) scale(1); } }
+    @keyframes shimmer { 0% { background-position: 130% 0; } 100% { background-position: -130% 0; } }
+    @keyframes line-in { from { transform: scaleX(.05); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+    @keyframes text-in { from { opacity: 0; transform: translate3d(0,7px,0); } to { opacity: 1; transform: translate3d(0,0,0); } }
+    @keyframes breathe { from { opacity: .09; transform: scale(.88); } to { opacity: .19; transform: scale(1.08); } }
+    @keyframes circuit-drift { from { transform: translate3d(0,0,0); } to { transform: translate3d(5%,3%,0); } }
+    @keyframes particle-drift { from { transform: translate3d(0,0,0); } to { transform: translate3d(-3%,4%,0); } }
+    @keyframes pulse { from { opacity: .35; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+  </style>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div><div class="glow" aria-hidden="true"></div>
+  <main aria-label="Notenhub Reworked wird geladen">
+    <div class="wordmark" aria-label="NhR">NhR</div><div class="rule"></div>
+    <div class="credit">developed by</div><div class="signature">Feebee307 - F.R.</div>
+  </main>
+  <div class="loading"><span class="dot"></span>Notenhub Reworked</div>
+  <script>
+    (() => {
+      const destination = "https://notenhubreworked.lovable.app/";
+      const started = performance.now();
+      const minimumDuration = 3000;
+      const go = () => window.setTimeout(
+        () => window.location.replace(destination),
+        Math.max(0, minimumDuration - (performance.now() - started))
+      );
+      if (document.readyState === "complete") go();
+      else window.addEventListener("load", go, { once: true });
+    })();
+  </script>
+</body>
 </html>
