@@ -34,7 +34,7 @@
     style.id = STYLE_ID;
     style.textContent = `
       #${ID} .__nhr_digital_frame {
-        position:absolute; inset:-1px; z-index:0; box-sizing:border-box;
+        position:absolute; inset:0; z-index:0; box-sizing:border-box;
         border:1px solid rgba(42,126,255,.94); border-radius:inherit;
         pointer-events:none; overflow:hidden;
         box-shadow:0 0 7px rgba(0,105,255,.68),0 0 16px rgba(0,73,210,.34),
