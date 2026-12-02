@@ -35,7 +35,7 @@
     style.textContent = `
       #${ID} .__nhr_digital_frame {
         position:absolute; inset:0; z-index:0; box-sizing:border-box;
-        border:1px solid rgba(42,126,255,.94); border-radius:inherit;
+        border:2px solid rgba(64,151,255,1); border-radius:inherit;
         pointer-events:none; overflow:hidden;
         box-shadow:0 0 7px rgba(0,105,255,.68),0 0 16px rgba(0,73,210,.34),
           inset 0 0 9px rgba(20,91,220,.28);
@@ -50,7 +50,7 @@
         animation:nhr-frame-scan 3.4s cubic-bezier(.45,0,.35,1) infinite;
       }
       #${ID} .__nhr_digital_frame::after {
-        content:""; position:absolute; inset:3px; border:1px solid rgba(26,83,174,.38);
+        content:""; position:absolute; inset:4px; border:1px solid rgba(65,145,255,.58);
         border-radius:inherit; pointer-events:none; opacity:.72;
         background:repeating-linear-gradient(90deg,transparent 0 19px,
           rgba(42,119,255,.08) 20px,transparent 21px 36px);
@@ -123,7 +123,7 @@
         'line-height:1.2',
         'border-radius:14px',
         'background:linear-gradient(180deg,#111a29 0%,#05070d 100%)',
-        'border:1px solid rgba(42,126,255,.72)',
+        'border:2px solid rgba(64,151,255,.92)',
         'box-shadow:0 2px 12px rgba(0,0,0,.42),inset 0 0 12px rgba(25,112,255,.18)',
         'color:#eaf4ff',
         'font:650 8.5px/1.15 system-ui,-apple-system,Roboto,Arial,sans-serif',
