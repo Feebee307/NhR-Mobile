@@ -4,9 +4,10 @@
   window.__NHR_LOVABLE_COVER__ = true;
 
   const ID = '__nhr_release_cover__';
-  const LABEL = 'NhR · Version 1.7.6\nKI Zeugnis Scan';
+  const LABEL = 'NhR · Version 1.8.0\nREBRANDING';
   const COVER_WIDTH = 176;
   const COVER_HEIGHT = 40;
+  const STYLE_ID = '__nhr_digital_frame_styles__';
   let target = null;
   let cover = null;
   let raf = 0;
@@ -26,6 +27,61 @@
     visit(document);
     return found;
   };
+
+  function ensureFrameStyles() {
+    if (document.getElementById(STYLE_ID)) return;
+    const style = document.createElement('style');
+    style.id = STYLE_ID;
+    style.textContent = `
+      #${ID} .__nhr_digital_frame {
+        position:absolute; inset:-1px; z-index:0; box-sizing:border-box;
+        border:1px solid rgba(42,126,255,.94); border-radius:inherit;
+        pointer-events:none; overflow:hidden;
+        box-shadow:0 0 7px rgba(0,105,255,.68),0 0 16px rgba(0,73,210,.34),
+          inset 0 0 9px rgba(20,91,220,.28);
+        animation:nhr-frame-pulse 2.6s ease-in-out infinite;
+      }
+      #${ID} .__nhr_digital_frame::before {
+        content:""; position:absolute; top:-35%; bottom:-35%; left:-42%;
+        width:30%; transform:skewX(-22deg);
+        background:linear-gradient(90deg,transparent,rgba(74,157,255,.08),
+          rgba(102,190,255,.9),rgba(74,157,255,.08),transparent);
+        filter:blur(1px);
+        animation:nhr-frame-scan 3.4s cubic-bezier(.45,0,.35,1) infinite;
+      }
+      #${ID} .__nhr_digital_frame::after {
+        content:""; position:absolute; inset:3px; border:1px solid rgba(26,83,174,.38);
+        border-radius:inherit; pointer-events:none; opacity:.72;
+        background:repeating-linear-gradient(90deg,transparent 0 19px,
+          rgba(42,119,255,.08) 20px,transparent 21px 36px);
+      }
+      #${ID} .__nhr_cover_label {
+        position:relative; z-index:1; display:block; width:100%;
+        color:#eaf4ff; text-align:center; white-space:pre-line;
+        font:650 8.5px/1.15 system-ui,-apple-system,Roboto,Arial,sans-serif;
+        letter-spacing:.15px; pointer-events:none;
+      }
+      @keyframes nhr-frame-pulse {
+        0%,100% { border-color:rgba(34,103,225,.78); box-shadow:
+          0 0 5px rgba(0,91,220,.48),0 0 12px rgba(0,65,190,.24),
+          inset 0 0 7px rgba(20,81,205,.2); }
+        50% { border-color:rgba(83,166,255,1); box-shadow:
+          0 0 9px rgba(0,133,255,.82),0 0 21px rgba(0,82,230,.46),
+          inset 0 0 12px rgba(35,111,255,.36); }
+      }
+      @keyframes nhr-frame-scan {
+        0%,12% { left:-42%; opacity:0; }
+        22% { opacity:1; }
+        68% { opacity:.82; }
+        88%,100% { left:118%; opacity:0; }
+      }
+      @media (prefers-reduced-motion:reduce) {
+        #${ID} .__nhr_digital_frame,
+        #${ID} .__nhr_digital_frame::before { animation:none !important; }
+      }
+    `;
+    (document.head || document.documentElement).appendChild(style);
+  }
 
   function findBadge() {
     const vw = window.innerWidth;
@@ -48,10 +104,10 @@
     if (cover && cover.isConnected) return;
     cover = document.getElementById(ID);
     if (!cover) {
+      ensureFrameStyles();
       cover = document.createElement('div');
       cover.id = ID;
       cover.setAttribute('aria-hidden', 'true');
-      cover.textContent = LABEL;
       cover.style.cssText = [
         'position:fixed',
         'display:flex',
@@ -67,7 +123,7 @@
         'line-height:1.2',
         'border-radius:14px',
         'background:linear-gradient(180deg,#111a29 0%,#05070d 100%)',
-        'border:1px solid rgba(75,158,255,.72)',
+        'border:1px solid rgba(42,126,255,.72)',
         'box-shadow:0 2px 12px rgba(0,0,0,.42),inset 0 0 12px rgba(25,112,255,.18)',
         'color:#eaf4ff',
         'font:650 8.5px/1.15 system-ui,-apple-system,Roboto,Arial,sans-serif',
@@ -75,8 +131,17 @@
         'pointer-events:none',
         'z-index:2147483647',
         'contain:layout paint style',
+        'isolation:isolate',
         'visibility:visible'
       ].join(';');
+
+      const frame = document.createElement('span');
+      frame.className = '__nhr_digital_frame';
+      frame.setAttribute('aria-hidden', 'true');
+      const label = document.createElement('span');
+      label.className = '__nhr_cover_label';
+      label.textContent = LABEL;
+      cover.append(frame, label);
       (document.body || document.documentElement).appendChild(cover);
     }
   }
