@@ -4,7 +4,6 @@
   window.__NHR_LOVABLE_COVER__ = true;
 
   const ID = '__nhr_release_cover__';
-  const LABEL = 'NhR · Version 1.8.0\nREBRANDING';
   const COVER_WIDTH = 176;
   const COVER_HEIGHT = 40;
   const STYLE_ID = '__nhr_digital_frame_styles__';
@@ -103,9 +102,9 @@
   function getVersionLabel() {
     const info = window.__NHR_VERSION_INFO__;
     if (info && info.version && info.release) {
-      return 'NhR · Version ' + info.version + '\\n' + info.release;
+      return 'NhR · Version ' + info.version + '\n' + info.release;
     }
-    return 'NhR · Version 1.8.6\\nREBRANDING';
+    return 'NhR · Version 1.8.6\nREBRANDING';
   }
 
   function updateVersionLabel() {
