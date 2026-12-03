@@ -59,12 +59,20 @@ jobs:
           printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | base64 --decode > android/app/nhr-debug.p12
           test -s android/app/nhr-debug.p12
           chmod 600 android/app/nhr-debug.p12
+          keytool -list -keystore android/app/nhr-debug.p12 -storetype PKCS12 -storepass android -alias androiddebugkey
           cat >> android/app/build.gradle <<'EOF'
 
-          // Persistente NhR-Mobile-Signatur (PKCS#12)
+          // Derselbe persistente PKCS#12-Schlüssel wie bei den bisherigen NhR-APKs
           android {
               signingConfigs {
                   debug {
+                      storeFile file("nhr-debug.p12")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                      storeType "pkcs12"
+                  }
+                  release {
                       storeFile file("nhr-debug.p12")
                       storePassword "android"
                       keyAlias "androiddebugkey"
@@ -76,20 +84,24 @@ jobs:
                   debug {
                       signingConfig signingConfigs.debug
                   }
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                  }
               }
           }
           EOF
 
-      - name: Debug-APK bauen
+      - name: Signierte Release-APK bauen
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
 
-      - name: APK bereitstellen
+      - name: Release-APK bereitstellen
         uses: actions/upload-artifact@v4
         with:
-          name: NhR-Mobile-debug-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: NhR-Mobile-release-APK
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
