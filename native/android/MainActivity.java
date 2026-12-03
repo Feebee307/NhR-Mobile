@@ -187,7 +187,7 @@ public class MainActivity extends BridgeActivity {
             }
             String overlayScript = new String(output.toByteArray(), StandardCharsets.UTF_8);
             webView.evaluateJavascript(
-                buildVersionUpdateScript(info) + "\\n" + overlayScript,
+                buildVersionUpdateScript(info) + "\n" + overlayScript,
                 null
             );
         } catch (Exception ignored) {
