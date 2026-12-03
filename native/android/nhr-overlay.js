@@ -4,7 +4,6 @@
   window.__NHR_LOVABLE_COVER__ = true;
 
   const ID = '__nhr_release_cover__';
-  const LABEL = 'NhR · Version 1.8.0\nREBRANDING';
   const COVER_WIDTH = 176;
   const COVER_HEIGHT = 40;
   const STYLE_ID = '__nhr_digital_frame_styles__';
@@ -100,6 +99,21 @@
     return candidates.length ? candidates[0].el : null;
   }
 
+  function getVersionLabel() {
+    const info = window.__NHR_VERSION_INFO__;
+    if (info && info.version && info.release) {
+      return 'NhR · Version ' + info.version + '\n' + info.release;
+    }
+    return 'NhR · Version N/A\nN/A';
+  }
+
+  function updateVersionLabel() {
+    const label = cover && cover.querySelector('.__nhr_cover_label');
+    if (label) label.textContent = getVersionLabel();
+  }
+
+  window.__NHR_UPDATE_VERSION__ = updateVersionLabel;
+
   function ensureCover() {
     if (cover && cover.isConnected) return;
     cover = document.getElementById(ID);
@@ -140,7 +154,7 @@
       frame.setAttribute('aria-hidden', 'true');
       const label = document.createElement('span');
       label.className = '__nhr_cover_label';
-      label.textContent = LABEL;
+      label.textContent = getVersionLabel();
       cover.append(frame, label);
       (document.body || document.documentElement).appendChild(cover);
     }
