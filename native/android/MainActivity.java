@@ -15,8 +15,8 @@ import org.json.JSONObject;
 public class MainActivity extends BridgeActivity {
     private static final String VERSION_URL = "https://notenhubreworked.lovable.app/";
     private static final String PREFS_NAME = "nhr_version_cache";
-    private static final String DEFAULT_VERSION = "1.8.6";
-    private static final String DEFAULT_RELEASE = "REBRANDING";
+    private static final String DEFAULT_VERSION = "N/A";
+    private static final String DEFAULT_RELEASE = "N/A";
     private static final int CONNECT_TIMEOUT_MS = 3500;
     private static final int READ_TIMEOUT_MS = 3500;
     private static final int MAX_HTML_BYTES = 262144;
