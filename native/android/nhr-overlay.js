@@ -104,7 +104,7 @@
     if (info && info.version && info.release) {
       return 'NhR · Version ' + info.version + '\n' + info.release;
     }
-    return 'NhR · Version 1.8.6\nREBRANDING';
+    return 'NhR · Version N/A\nN/A';
   }
 
   function updateVersionLabel() {
